@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listado de Personas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f6f9; }
+        .thead-azul-custom {
+            background-color: #d6ebff;
+            color: #1a4d80;
+        }
+        .table-striped-azul > tbody > tr:nth-of-type(odd) > * {
+            background-color: #eaf4ff;
+        }
+        .btn-celeste {
+            background-color: #d6ebff;
+            color: #1a4d80;
+            border: 1px solid #a6c8ff;
+            font-weight: bold;
+        }
+        .btn-celeste:hover {
+            background-color: #a6c8ff;
+            color: #1a4d80;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container mt-2">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h2 m-0">Personal Registrado</h1>
+    </div>
+
+    <div class="mb-4 d-flex justify-content-between align-items-center">
+        <a href="{% url 'personas_nuevaPersona' %}" class="btn btn-celeste btn-sm">
+            Agregar Nuevo Personal
+        </a>
+
+        <form method="GET" class="mb-6">
+    <div class="input-group">
+        <input type="text" name="q" class="form-control" placeholder="Buscar por ID o nombre..." value="{{ query }}">
+        <button type="submit" class="btn btn-celeste">Buscar</button>
+        {% if query %}
+            <a href="{% url 'personas_listaPersonas' %}" class="btn btn-outline-secondary">Limpiar</a>
+        {% endif %}
+    </div>
+</form>
+
+        <a href="{% url 'personas_export_to_excel' %}" class="btn btn-outline-secondary btn-sm">
+            Exportar a Excel
+        </a>
+    </div>
+
+    <div class="table-responsive shadow-sm rounded-3">
+        <table class="table table-hover table-striped-azul align-middle mb-0">
+            <thead class="thead-azul-custom">
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>Email</th>
+                    <th>Estado</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for persona in personas %}
+                <tr>
+                    <td class="fw-bold text-secondary">{{ persona.id }}</td>
+                    <td class="fw-bold text-primary">{{ persona.nombre }}</td>
+                    <td>{{ persona.apellido }}</td>
+                    <td>{{ persona.email }}</td>
+                    <td>
+                        {% if persona.estado == 'A' %}
+                            <span class="badge bg-success-subtle text-success border border-success-subtle">{{ persona.get_estado_display }}</span>
+                        {% else %}
+                            <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">{{ persona.get_estado_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-center">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a href="{% url 'personas_detallePersona' persona.id %}" class="btn btn-outline-secondary">Ver</a>
+                            <a href="{% url 'personas_editarPersona' persona.id %}" class="btn btn-outline-primary">Editar</a>
+                            <a href="{% url 'personas_eliminarPersona' persona.id %}"
+                               class="btn btn-outline-danger"
+                               onclick="return confirm('¿Seguro que deseas eliminar a esta persona?');">
+                               Eliminar
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted py-4">No hay personas registradas.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-4">
+        <a href="{% url 'index' %}" class="text-decoration-none text-muted">← Volver al Inicio</a>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Auditoría de Recetas</title>
+</head>
+<body>
+    <h1>Panel de Control y Auditoría Médica</h1>
+    <h3>Pedidos en Espera de Validación de Receta</h3>
+
+    <table border="1" cellpadding="5" cellspacing="0">
+        <thead>
+            <tr>
+                <th>Pedido ID</th>
+                <th>Fecha Pedido</th>
+                <th>Cajero Solicitante</th>
+                <th>Medicamentos Controlados</th>
+                <th>Acciones del Supervisor</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pedido in pedidos_pendientes %}
+            <tr>
+                <td>{{ pedido.id }}</td>
+                <td>{{ pedido.fecha_pedido }}</td>
+                <td>{{ pedido.usuario_cajero.username }}</td>
+                <td>
+                    <ul>
+                        {% for detalle in pedido.detalles.all %}
+                            {% if detalle.medicamento.requiere_receta == 'S' %}
+                                <li>{{ detalle.medicamento.nombre }} (Cant: {{ detalle.cantidad }})</li>
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                </td>
+                <td>
+                    <!-- Acciones directas para cambiar el estado del flujo -->
+                    <a href="{% url 'factura_autorizarPedido' pedido.id %}" style="color: green; font-weight: bold;">[✓ Aprobar Venta]</a>
+                    <span style="color: #ccc;">|</span>
+                    <a href="{% url 'factura_rechazarPedido' pedido.id %}" style="color: red;" onclick="return confirm('¿Seguro que deseas rechazar este pedido? Se liberará el stock retenido.');">[✗ Rechazar]</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" align="center" style="color: green; padding: 15px;">
+                    <strong>¡Excelente! No hay recetas médicas pendientes de revisión en este momento.</strong>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

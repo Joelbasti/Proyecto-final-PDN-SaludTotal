@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Ingreso / Edición de Medicamento - SaludTotal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card shadow-sm rounded-3">
+        <div class="card-header bg-dark text-white p-3">
+            <h2 class="h4 m-0">Ingreso / Edición de Medicamento</h2>
+        </div>
+        <div class="card-body p-4">
+
+            <!-- Alertas para errores de validación globales (como la validación de stocks) -->
+            {% if formaMedicamento.non_field_errors %}
+                <div class="alert alert-danger shadow-sm" role="alert">
+                    {% for error in formaMedicamento.non_field_errors %}
+                        {{ error }}
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <form method="POST" action="">
+                {% csrf_token %}
+
+                <!-- Nombre -->
+                <div class="mb-3">
+                    <label for="{{ formaMedicamento.nombre.id_for_label }}" class="form-label fw-semibold">Nombre:</label>
+                    {{ formaMedicamento.nombre }}
+                    {% if formaMedicamento.nombre.errors %}
+                        <div class="text-danger small mt-1">{{ formaMedicamento.nombre.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Fila para Precio y Stock (Manteniendo estructura original) -->
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label for="{{ formaMedicamento.precio.id_for_label }}" class="form-label fw-semibold">Precio:</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            {{ formaMedicamento.precio }}
+                        </div>
+                        {% if formaMedicamento.precio.errors %}
+                            <div class="text-danger small mt-1">{{ formaMedicamento.precio.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-6">
+                        <label for="{{ formaMedicamento.stock.id_for_label }}" class="form-label fw-semibold">Stock Actual:</label>
+                        {{ formaMedicamento.stock }}
+                        {% if formaMedicamento.stock.errors %}
+                            <div class="text-danger small mt-1">{{ formaMedicamento.stock.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Fila para Lote y Stock Mínimo -->
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <label for="{{ formaMedicamento.lote.id_for_label }}" class="form-label fw-semibold">Lote:</label>
+                        {{ formaMedicamento.lote }}
+                        {% if formaMedicamento.lote.errors %}
+                            <div class="text-danger small mt-1">{{ formaMedicamento.lote.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-6">
+                        <label for="{{ formaMedicamento.stock_minimo.id_for_label }}" class="form-label fw-semibold">Stock Mínimo:</label>
+                        {{ formaMedicamento.stock_minimo }}
+                        {% if formaMedicamento.stock_minimo.errors %}
+                            <div class="text-danger small mt-1">{{ formaMedicamento.stock_minimo.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Requiere receta (Dinámico desde las choices del Modelo) -->
+                <div class="mb-3">
+                    <label for="{{ formaMedicamento.requiere_receta.id_for_label }}" class="form-label fw-semibold">Requiere Receta:</label>
+                    {{ formaMedicamento.requiere_receta }}
+                    {% if formaMedicamento.requiere_receta.errors %}
+                        <div class="text-danger small mt-1">{{ formaMedicamento.requiere_receta.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Categoría (Dinamismo absoluto trayendo toda la BD) -->
+                <div class="mb-3">
+                    <label for="{{ formaMedicamento.categoria.id_for_label }}" class="form-label fw-semibold">Categoría:</label>
+                    {{ formaMedicamento.categoria }}
+                    {% if formaMedicamento.categoria.errors %}
+                        <div class="text-danger small mt-1">{{ formaMedicamento.categoria.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Laboratorio (Dinamismo absoluto trayendo toda la BD) -->
+                <div class="mb-4">
+                    <label for="{{ formaMedicamento.laboratorio.id_for_label }}" class="form-label fw-semibold">Laboratorio:</label>
+                    {{ formaMedicamento.laboratorio }}
+                    {% if formaMedicamento.laboratorio.errors %}
+                        <div class="text-danger small mt-1">{{ formaMedicamento.laboratorio.errors|striptags }}</div>
+                    {% endif %}
+                </div>
+
+                <!-- Botones de Acción -->
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="/medicamentos/" class="btn btn-outline-secondary">
+                        Cancelar y Regresar
+                    </a>
+                    <button type="submit" class="btn btn-success px-4">
+                        Guardar Medicamento
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

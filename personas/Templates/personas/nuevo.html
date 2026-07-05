@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        {% if formaPersona.instance.id %}
+            Editar Persona
+        {% else %}
+            Nueva Persona
+        {% endif %}
+    </title>
+    <!-- Bootstrap para el diseño -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card shadow-sm rounded-3 p-4 bg-white">
+
+        <!-- Título Dinámico -->
+        <h2 class="h4 mb-4 border-bottom pb-2 text-primary">
+            {% if formaPersona.instance.id %}
+                Modificar Registro de Personal
+            {% else %}
+                Registrar Personal Nuevo
+            {% endif %}
+        </h2>
+
+        <!-- Al no tener action, el formulario hace POST de forma segura a la misma URL actual -->
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if formaPersona.errors %}
+                <div class="alert alert-danger p-2 small mb-3">
+                    Por favor, corrige los errores señalados a continuación.
+                </div>
+            {% endif %}
+
+            <!-- Renderizado dinámico de campos -->
+            <div class="mb-3">
+                {% for field in formaPersona %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold text-secondary">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="text-danger small mt-1">
+                                {{ field.errors|striptags }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Botones de Acción -->
+            <!-- Botones de Acción -->
+            <div class="d-flex justify-content-end gap-2 mt-4 border-top pt-3">
+                <a href="/personas/" class="btn btn-outline-secondary">Cancelar</a>
+                <button type="submit" class="btn {% if formaPersona.instance.id %}btn-primary{% else %}btn-success{% endif %} px-4">
+                    {% if formaPersona.instance.id %}
+                        Guardar Cambios
+                    {% else %}
+                        Agregar Persona
+                    {% endif %}
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<script>
+    // Estilos automáticos de Bootstrap a los campos generados por Django
+    document.querySelectorAll('input, select, textarea').forEach(function(el) {
+        if (!el.classList.contains('form-check-input')) {
+            el.classList.add('form-control');
+        }
+    });
+</script>
+</body>
+</html>

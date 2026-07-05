@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Resultados de Búsqueda</title>
+</head>
+<body>
+    <h1>Resultados de Búsqueda por Apellido</h1>
+
+    {% if mensaje %}
+        <div style="color: red; margin-bottom: 15px;">{{ mensaje }}</div>
+        <div><a href="{% url 'personas_listaPersonas' %}">Regresar al Listado</a></div>
+    {% endif %}
+
+    {% if personas %}
+        <table border="1" cellpadding="5" cellspacing="0">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Apellido</th>
+                    <th>Email</th>
+                    <th>Edad</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for persona in personas %}
+                <tr>
+                    <td>{{ persona.nombre }}</td>
+                    <td>{{ persona.apellido }}</td>
+                    <td>{{ persona.email }}</td>
+                    <td>{{ persona.edad }}</td>
+                    <td><a href="{% url 'personas_detallePersona' persona.id %}">Ver Detalle</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <br>
+        <div><a href="{% url 'personas_listaPersonas' %}">Regresar al Listado</a></div>
+    {% endif %}
+</body>
+</html>

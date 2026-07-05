@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalle del Pedido #{{ pedido.nro_pedido }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-4" style="max-width: 850px;">
+    <div class="card shadow-sm rounded-3 p-4 bg-white">
+
+        <h1 class="h2 mb-4 border-bottom pb-2">Resumen del Pedido #{{ pedido.nro_pedido }}</h1>
+
+        <div class="mb-4">
+            <a href="{% url 'ventas_listaPedidos' %}" class="btn btn-sm btn-outline-secondary">← Regresar al Historial</a>
+        </div>
+
+        <!-- DATOS PRINCIPALES DEL PEDIDO -->
+        <div class="row mb-4 bg-light p-3 rounded">
+            <div class="col-12 col-md-6">
+                <p class="mb-2"><strong>Fecha/Hora:</strong> {{ pedido.fecha_creacion|date:"Y-m-d H:i" }}</p>
+                <p class="mb-2"><strong>Cajero Responsable:</strong> {{ pedido.vendedor }}</p>
+            </div>
+            <div class="col-12 col-md-6 d-flex align-items-center justify-content-end">
+                <p class="mb-2">
+                    <strong>Estado del Pedido:</strong>
+                    {% if pedido.estado == 'P' %}
+                        <span class="badge bg-warning text-dark">Pendiente de Validación (Requiere Receta)</span>
+                    {% elif pedido.estado == 'A' %}
+                        <span class="badge bg-success">Aprobado para Facturar</span>
+                    {% else %}
+                        <span class="badge bg-secondary">{{ pedido.get_estado_display }}</span>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <h3 class="h5 text-secondary mb-3">Medicamentos Solicitados</h3>
+
+        <!-- TABLA DE DETALLES -->
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Medicamento</th>
+                        <th class="text-center" style="width: 15%;">Cantidad</th>
+                        <th class="text-end" style="width: 20%;">Precio Unitario</th>
+                        <th class="text-end" style="width: 20%;">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for detalle in items %}
+                        <tr>
+                            <td>{{ detalle.medicamento.nombre }}</td>
+                            <td class="text-center">{{ detalle.cantidad }}</td>
+                            <td class="text-end">${{ detalle.precio_historico|floatformat:2 }}</td>
+                            <td class="text-end">${{ detalle.subtotal_calculado|floatformat:2 }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No hay medicamentos registrados en este pedido.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ACCIÓN DEL CAJERO: EMITIR FACTURA (CUANDO EL ESTADO YA ES 'A') -->
+        {% if pedido.estado == 'A' %}
+            <div class="alert alert-success border-success p-4 rounded-3 shadow-sm d-flex justify-content-between align-items-center" role="alert">
+                <div>
+                    <h4 class="alert-heading h5 mb-1 text-success">Pedido Autorizado</h4>
+                    <p class="mb-0 small text-dark">Validación Éxitosa | Generar Factura</p>
+                </div>
+                <div>
+                    <a href="{% url 'factura_crearFactura' pedido.nro_pedido %}" class="btn btn-success fw-bold px-4 py-2 shadow-sm">
+                        Generar Factura
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- ACCIÓN DEL SUPERVISOR: REVISAR RECETA (CUANDO EL ESTADO ES 'P') -->
+        {% if pedido.estado == 'P' %}
+            {% if es_supervisor %}
+                <div class="alert alert-warning border-warning p-4 rounded-3 shadow-sm" role="alert">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="fs-4 me-2">⚠️</span>
+                        <h4 class="alert-heading m-0 h5">Panel de Autorización de Supervisor</h4>
+                    </div>
+                    <p class="text-dark small mb-3">
+                        Este pedido contiene medicamentos retenidos. Por favor, verifique el documento de la receta médica antes de proceder.
+                    </p>
+                    <hr>
+                    <div class="d-flex gap-2 justify-content-start mt-3">
+                        <form action="{% url 'factura_revisarReceta' pedido.nro_pedido %}" method="POST" class="m-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="nuevo_estado" value="A">
+                            <button type="submit" class="btn btn-success btn-sm px-3 fw-bold">
+                                Aprobar Pedido
+                            </button>
+                        </form>
+
+                        <form action="{% url 'factura_revisarReceta' pedido.nro_pedido %}" method="POST" class="m-0" onsubmit="return confirm('¿Está seguro de rechazar este pedido de venta?');">
+                            {% csrf_token %}
+                            <input type="hidden" name="nuevo_estado" value="R">
+                            <button type="submit" class="btn btn-danger btn-sm px-3 fw-bold">
+                                Rechazar Pedido
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-secondary border-secondary p-4 rounded-3 shadow-sm" role="alert">
+                    <div class="d-flex align-items-center">
+                        <div class="spinner-border spinner-border-sm text-secondary me-2" role="status"></div>
+                        <h4 class="m-0 h5 text-muted">Esperando Validación de Receta Médica</h4>
+                    </div>
+                    <p class="text-muted small mb-0 mt-2">
+                        Este pedido contiene medicamentos retenidos. Un supervisor debe revisar la receta para desbloquear la facturación.
+                    </p>
+                </div>
+            {% endif %}
+        {% endif %}
+
+        <div class="d-flex justify-content-between align-items-center pt-2">
+                <a href="{% url 'index' %}" class="text-decoration-none text-muted">← Volver al Inicio</a>
+        </div>
+
+    </div>
+
+</div>
+
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Factura Nro. {{ factura.num_factura }}</title>
+</head>
+<body style="font-family: Arial, sans-serif; color: #333; background-color: #f9f9f9; padding: 20px;">
+
+    <div style="max-width: 600px; margin: 0 auto; border: 1px solid #ddd; padding: 30px; background-color: #fff; box-shadow: 0 0 10px rgba(0,0,0,0.05); border-radius: 8px;">
+        <h1 style="text-align: center; margin-bottom: 5px; color: #111;">SaludTotal S.A.</h1>
+        <p style="text-align: center; margin-top: 0; color: #666; font-size: 0.9em;">RUC: 0915593062001 | Guayaquil, Ecuador</p>
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+        <p><strong>Nro. Factura:</strong> {{ factura.num_factura }}</p>
+        <p><strong>Fecha de Emisión:</strong> {{ factura.fecha|date:"Y-m-d" }}</p>
+
+        {% if factura.cliente %}
+            <p><strong>Cliente (RUC/CI):</strong> {{ factura.cliente.ruc|default:factura.cliente.ci }}</p>
+            <p><strong>Razón Social:</strong> {{ factura.cliente.nombre_cliente }}</p>
+            {% if factura.cliente.email_cliente %}
+                <p><strong>Correo Electrónico:</strong> {{ factura.cliente.email_cliente }}</p>
+            {% endif %}
+        {% endif %}
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+        <h3 style="color: #444; margin-bottom: 15px;">Detalle de Productos</h3>
+        <table border="0" width="100%" cellpadding="8" style="border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 2px solid #333; background-color: #f4f4f4;">
+                    <th align="left">Medicamento</th>
+                    <th align="center" width="10%">Cant.</th>
+                    <th align="right" width="20%">P. Unit</th>
+                    <th align="right" width="20%">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for detalle in factura.detalles.all %}
+                <tr style="border-bottom: 1px solid #eee;">
+                    <td align="left">{{ detalle.medicamento.nombre }}</td>
+                    <td align="center">{{ detalle.cantidad }}</td>
+                    <td align="right">${{ detalle.precio_unitario|floatformat:2 }}</td>
+                    <td align="right">${{ detalle.subtotal|floatformat:2 }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" align="center" style="color: #999; padding: 15px;">Sin productos registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+
+        <table border="0" width="100%" cellpadding="4">
+            <tr>
+                <td align="right" width="80%"><strong>Subtotal:</strong></td>
+                <td align="right">${{ factura.subtotal|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td align="right"><strong>IVA (0%):</strong></td>
+                <td align="right">${{ factura.iva|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td align="right" style="padding-top: 10px;"><strong>TOTAL A PAGAR:</strong></td>
+                <td align="right" style="font-size: 1.2em; color: #27ae60; padding-top: 10px;"><strong>${{ factura.total|floatformat:2 }}</strong></td>
+            </tr>
+        </table>
+    </div>
+
+    <br>
+    <div style="text-align: center; font-size: 0.9em;">
+        <a href="{% url 'factura_historialFacturas' %}" style="color: #3498db; text-decoration: none;">Volver al Historial de Facturas</a> |
+        <a href="#" onclick="window.print(); return false;" style="color: #2c3e50; text-decoration: none; font-weight: bold;">Imprimir Comprobante</a>
+    </div>
+</body>
+</html>

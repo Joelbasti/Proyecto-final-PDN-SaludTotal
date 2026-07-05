@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de Pedidos de Venta</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f6f9; color: #333; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; margin-bottom: 20px; }
+        .btn-link { display: inline-block; margin-bottom: 20px; color: #fff; background-color: #3498db; padding: 10px 15px; text-decoration: none; font-weight: bold; border-radius: 4px; }
+        .btn-link:hover { background-color: #2980b9; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; box-shadow: 0 2px 3px rgba(0,0,0,0.05); }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background-color: #2c3e50; color: white; font-weight: bold; }
+        tr:hover { background-color: #f8f9fa; }
+
+        .actions-link { color: #3498db; text-decoration: none; font-weight: bold; }
+        .actions-link:hover { text-decoration: underline; }
+
+        .volver-link { color: #7f8c8d; text-decoration: none; font-weight: bold; }
+        .volver-link:hover { text-decoration: underline; color: #2c3e50; }
+
+        .btn-celeste {
+            background-color: #d6ebff;
+            color: #1a4d80;
+            border: 1px solid #a6c8ff;
+            font-weight: bold;
+        }
+        .btn-celeste:hover {
+            background-color: #a6c8ff;
+            color: #1a4d80;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Historial de Pedidos de Venta</h1>
+
+    <div style="margin-bottom: 20px ;">
+        <a href="{% url 'ventas_nuevaVenta' %}" class="btn-link">Registrar Nuevo Pedido</a>
+    </div>
+
+    <form method="GET" class="mb-4">
+        <div class="input-group">
+            <select name="criterio" class="form-select" style="max-width: 160px;">
+                <option value="nro_pedido" {% if criterio == 'nro_pedido' %}selected{% endif %}>Nro. Pedido</option>
+                <option value="vendedor" {% if criterio == 'vendedor' %}selected{% endif %}>Vendedor</option>
+                <option value="estado" {% if criterio == 'estado' %}selected{% endif %}>Estado</option>
+            </select>
+            <input type="text" name="q" class="form-control" placeholder="Escribe tu búsqueda..." value="{{ query }}">
+            <button type="submit" class="btn btn-celeste">Buscar</button>
+            {% if query %}
+                <a href="{% url 'ventas_listaPedidos' %}" class="btn btn-outline-secondary">Limpiar</a>
+            {% endif %}
+        </div>
+        <small class="text-muted d-block mt-1">Para "Estado" escribe: pendiente, aprobado o cancelado.</small>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Pedido ID</th>
+                <th>Fecha</th>
+                <th>Cajero / Vendedor</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for pedido in pedidos %}
+            <tr>
+                <td style="font-weight: bold; color: #7f8c8d;">#{{ pedido.nro_pedido }}</td>
+                <td>{{ pedido.fecha_creacion|date:"Y-m-d H:i" }}</td>
+                <td>{{ pedido.vendedor }}</td>
+                <td>{{ pedido.get_estado_display }}</td>
+                <td>
+                    <a href="{% url 'ventas_detallePedido' id=pedido.nro_pedido %}" class="actions-link">
+                        Ver Detalles
+                    </a>
+                </td>
+            </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">
+                        {% if query %}
+                            No se encontraron pedidos que coincidan con "<strong>{{ query }}</strong>".
+                        {% else %}
+                            No hay registros de pedidos en el sistema.
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+        </tbody>
+    </table>
+
+    <div style="margin-top: 25px;">
+        <a href="{% url 'index' %}" class="volver-link">← Volver al Inicio</a>
+    </div>
+
+</div>
+
+</body>
+</html>

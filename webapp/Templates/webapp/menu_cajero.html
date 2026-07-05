@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaludTotal - Sistema de Facturacion</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f6f9; color: #333; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        .welcome { font-size: 1.2em; margin-bottom: 25px; color: #555; }
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .menu-card { background: #ecf0f1; padding: 20px; border-radius: 6px; text-decoration: none; color: #2c3e50; font-weight: bold; text-align: center; font-size: 1.1em; transition: all 0.2s; border: 1px solid #bdc3c7; }
+        .menu-card:hover { background: #d6ebff; color: #1a4d80; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.15); }
+        .logout-btn { display: inline-block; margin-top: 30px; color: #e74c3c; text-decoration: none; font-weight: bold; }
+        .logout-btn:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>SaludTotal - Sistema Facturacion</h1>
+    <p class="welcome">Bienvenido | Cajero: {{ request.user.username }}</p>
+    <p>Selecciona la acción que deseas realizar:</p>
+
+    <div class="menu-grid">
+        <a href="{% url 'ventas_nuevaVenta' %}" class="menu-card">Registrar Nueva Venta</a>
+        <a href="{% url 'ventas_listaPedidos' %}" class="menu-card">Ver Historial de Pedidos / Facturar</a>
+    </div>
+
+    <hr style="margin-top: 40px; border: 0; border-top: 1px solid #eee;">
+    <form action="{% url 'logout' %}" method="POST" style="display: inline; margin-top: 30px;">
+    {% csrf_token %}
+    <button type="submit" class="logout-btn" style="background: none; border: none; padding: 0; font-family: inherit; cursor: pointer;">
+        Cerrar Sesión
+    </button>
+    </form>
+</div>
+
+</body>
+</html>
